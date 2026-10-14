@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoCreateDTO;
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoResponseDTO;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,17 +28,34 @@ import org.springframework.web.bind.annotation.RequestBody;
 public class VideojuegoController {
     private final VideojuegoService videojuegoService;
 
+
+    @Operation (summary = "Obtener un videojuego por su id")
+    @ApiResponses ( {
+        @ApiResponse (responseCode = "200", description = "Videojuego encontrado"),
+        @ApiResponse (responseCode = "404", description = "No existe ningún videojuego con ese id")
+    })
     @GetMapping("/{id}")
     public ResponseEntity<VideojuegoResponseDTO> getById(@PathVariable Long id) {
         return ResponseEntity.ok(videojuegoService.findById(id));
     }
 
+
+    @Operation (summary = "Listar todos los videojuegos")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "200", description = "Lista de videojuegos (puede estar vacía")
+    })
     @GetMapping
     public ResponseEntity<List<VideojuegoResponseDTO>> getAll(){
 
         return ResponseEntity.ok(videojuegoService.findAll());
     }
-    
+
+    @Operation (summary = "Crear un videojuego nuevo")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "201", description = "Videojuego creado correctamente"),
+        @ApiResponse (responseCode =  "400", description = "El cuerpo de la petición no supera las validaciones"),
+        @ApiResponse (responseCode = "404", description = "El estudio indicado no existe")
+    })    
     @PostMapping
     public ResponseEntity<VideojuegoResponseDTO> create(@Valid @RequestBody VideojuegoCreateDTO dto){
         
@@ -43,10 +63,23 @@ public class VideojuegoController {
 
     }
 
+
+    @Operation (summary = "Actualizar un videojuego existente")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "200", description = "Videojuego actualizado correctamente"),
+        @ApiResponse (responseCode = "400", description = "El cuerpo de la petición no supera las validaciones"),
+        @ApiResponse (responseCode = "404", description = "No existe ningún videojuego con ese id, o el estudio no existe")
+    })
     @PutMapping("/{id}")
     public ResponseEntity<VideojuegoResponseDTO> update(@PathVariable Long id, @Valid @RequestBody VideojuegoCreateDTO dto){
         return ResponseEntity.ok(videojuegoService.update(id,dto));
     }
+
+    @Operation (summary = "Borrar un videojuego")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "204", description = "Videojuego borrado correctamente"),
+        @ApiResponse (responseCode = "404", description = "No existe ningún videojeugo con ese id")
+    })
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id){
