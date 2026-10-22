@@ -101,7 +101,7 @@ class EstudioControllerTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(jsonBodyValido))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.nombre").value("From Software"));
+        .andExpect(jsonPath("$.nombre").value("FromSoftware"));
     }
 
     @Test 
