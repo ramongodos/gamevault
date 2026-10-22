@@ -37,7 +37,7 @@ public class EstudioController {
     })
     @GetMapping("/{id}")
     public ResponseEntity<EstudioResponseDTO> getById(@PathVariable Long id){
-        return ResponseEntity.ok(estudioService.findByID(id));
+        return ResponseEntity.ok(estudioService.findById(id));
     }
 
     @Operation (summary = "Listar todos los estudios")

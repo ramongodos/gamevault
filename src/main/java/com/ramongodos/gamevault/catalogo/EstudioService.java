@@ -20,7 +20,7 @@ public class EstudioService {
     private final EstudioRepository estudioRepository;
 
     @Transactional(readOnly = true)
-    public EstudioResponseDTO findByID(Long id){
+    public EstudioResponseDTO findById(Long id){
        return estudioRepository.findById(id)
        .map(this::mapToDTO)
        .orElseThrow(() -> new ResponseStatusException
