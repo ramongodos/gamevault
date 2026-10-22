@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoCreateDTO;
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoResponseDTO;
@@ -16,9 +15,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 
@@ -86,6 +82,16 @@ public class VideojuegoController {
         videojuegoService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Listar los 5 videojuegos más recientes")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente")
+        })
+    @GetMapping("/top")
+    public ResponseEntity<List<VideojuegoResponseDTO>> getTopNovedades() {
+        return ResponseEntity.ok(videojuegoService.getTopNovedades());
+    }
+
 
     
     

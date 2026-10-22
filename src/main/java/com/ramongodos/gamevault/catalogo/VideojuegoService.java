@@ -90,4 +90,15 @@ public class VideojuegoService {
 
     }
 
+    @Transactional(readOnly = true)
+    public List<VideojuegoResponseDTO> getTopNovedades() {
+        
+        return videojuegoRepository.findTop5ByOrderByFechaLanzamientoDesc()
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
+    }
+
+
+
 }
