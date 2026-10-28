@@ -53,13 +53,7 @@ public class VideojuegoController {
 
         return ResponseEntity.ok(videojuegoService.findAllPaginated(filtro, pageable));
     }
-    
-/*  @GetMapping
-    public ResponseEntity<List<VideojuegoResponseDTO>> getAll(){
 
-        return ResponseEntity.ok(videojuegoService.findAll());
-    }
-*/
     @Operation (summary = "Crear un videojuego nuevo")
     @ApiResponses ({
         @ApiResponse (responseCode = "201", description = "Videojuego creado correctamente"),
