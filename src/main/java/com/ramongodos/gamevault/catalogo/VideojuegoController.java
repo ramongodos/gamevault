@@ -4,17 +4,23 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoCreateDTO;
+import com.ramongodos.gamevault.catalogo.dto.VideojuegoFiltroDTO;
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoResponseDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+
 
 
 
@@ -36,16 +42,24 @@ public class VideojuegoController {
     }
 
 
-    @Operation (summary = "Listar todos los videojuegos")
+    @Operation (summary = "Listar todos los videojuegos con filtros opcionales y paginación")
     @ApiResponses ({
-        @ApiResponse (responseCode = "200", description = "Lista de videojuegos (puede estar vacía")
+        @ApiResponse (responseCode = "200", description = "Lista de videojuegos que cumplen los filtros indicados (puede estar vacía")
     })
     @GetMapping
+    public ResponseEntity<Page<VideojuegoResponseDTO>> getAll
+            (@ParameterObject @ModelAttribute VideojuegoFiltroDTO filtro,
+             @ParameterObject @PageableDefault(size = 5) Pageable pageable) {
+
+        return ResponseEntity.ok(videojuegoService.findAllPaginated(filtro, pageable));
+    }
+    
+/*  @GetMapping
     public ResponseEntity<List<VideojuegoResponseDTO>> getAll(){
 
         return ResponseEntity.ok(videojuegoService.findAll());
     }
-
+*/
     @Operation (summary = "Crear un videojuego nuevo")
     @ApiResponses ({
         @ApiResponse (responseCode = "201", description = "Videojuego creado correctamente"),
@@ -91,6 +105,8 @@ public class VideojuegoController {
     public ResponseEntity<List<VideojuegoResponseDTO>> getTopNovedades() {
         return ResponseEntity.ok(videojuegoService.getTopNovedades());
     }
+
+    
 
 
     

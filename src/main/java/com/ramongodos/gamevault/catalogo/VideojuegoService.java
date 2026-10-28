@@ -4,13 +4,16 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoCreateDTO;
+import com.ramongodos.gamevault.catalogo.dto.VideojuegoFiltroDTO;
 import com.ramongodos.gamevault.catalogo.dto.VideojuegoResponseDTO;
 
 
@@ -34,7 +37,7 @@ public class VideojuegoService {
         (v.getId(), v.getTitulo(), v.getPrecio(), 
         v.getFechaLanzamiento(),v.getEstudio().getNombre());
     }
-
+/* 
     @Transactional(readOnly = true)
     public List<VideojuegoResponseDTO> findAll(){
 
@@ -43,7 +46,7 @@ public class VideojuegoService {
         .map(this::mapToDTO)
         .toList();       
     }
-
+*/
     @Transactional
     public VideojuegoResponseDTO create(VideojuegoCreateDTO dto){
        Estudio estudio = estudioRepository.findById(dto.estudioId())
@@ -98,6 +101,20 @@ public class VideojuegoService {
                 .map(this::mapToDTO)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public Page<VideojuegoResponseDTO> findAllPaginated(VideojuegoFiltroDTO filtro,Pageable pageable){
+            
+            Specification<Videojuego> spec = Specification
+                .where(VideojuegoSpecifications.tituloContiene(filtro.titulo()))
+                .and(VideojuegoSpecifications.precioMayorOIgualA(filtro.precioMin()))
+                .and(VideojuegoSpecifications.precioMenorOIgualA(filtro.precioMax()))
+                .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()));
+
+            return videojuegoRepository
+                .findAll(spec, pageable)
+                .map(this::mapToDTO);
+        }
 
 
 
