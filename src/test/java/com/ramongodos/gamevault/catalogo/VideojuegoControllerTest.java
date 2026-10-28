@@ -74,7 +74,7 @@ class VideojuegoControllerTest {
 
         mockMvc.perform(get("/api/v1/videojuegos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].titulo").value("Hades"));
+                .andExpect(jsonPath("$.content[0].titulo").value("Hades"));
     }
 
     @Test
