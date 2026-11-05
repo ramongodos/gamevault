@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.ramongodos.gamevault.catalogo.dto.EstudioCreateDTO;
+import com.ramongodos.gamevault.catalogo.dto.EstudioRankingConPosicionDTO;
+import com.ramongodos.gamevault.catalogo.dto.EstudioRankingDTO;
 import com.ramongodos.gamevault.catalogo.dto.EstudioResponseDTO;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -73,6 +75,22 @@ public class EstudioService {
 
         estudioRepository.delete(estudio);
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<EstudioRankingDTO> obtenerRanking(){
+        return estudioRepository.rankingPorNumeroDeVideojuegos()
+            .stream()
+            .map( e -> new EstudioRankingDTO(e.getNombre(), e.getVideojuegos().size()))
+            .toList();
+    }
+
+    @Transactional (readOnly = true)
+    public List<EstudioRankingConPosicionDTO> obtenerRankingConPosicion(){
+        return estudioRepository.rankingConPosicion().stream()
+            .map (fila -> new EstudioRankingConPosicionDTO(
+                fila[0].toString(), ((Number) fila[1]).intValue(), ((Number) fila[2]).intValue()))
+            .toList();
     }
 
 

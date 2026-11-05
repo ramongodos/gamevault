@@ -14,13 +14,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ramongodos.gamevault.catalogo.dto.EstudioCreateDTO;
+import com.ramongodos.gamevault.catalogo.dto.EstudioRankingConPosicionDTO;
+import com.ramongodos.gamevault.catalogo.dto.EstudioRankingDTO;
 import com.ramongodos.gamevault.catalogo.dto.EstudioResponseDTO;
 
+import io.micrometer.core.ipc.http.HttpSender.Response;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController 
 @RequestMapping("/api/v1/estudios")
@@ -80,4 +85,23 @@ public class EstudioController {
         estudioService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Ranking de estudios por número de videojuegos publicados")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "200", description = "Ranking completo, ordenado de más a menos videojuegos" )
+    })
+    @GetMapping("/ranking")
+    public ResponseEntity<List<EstudioRankingDTO>> getRanking() {
+        return ResponseEntity.ok(estudioService.obtenerRanking());
+    }
+
+    @Operation(summary = "Ranking de estudios por número de videojuegos publicados y su posición")
+    @ApiResponses ({
+        @ApiResponse (responseCode = "200", description = "Ranking completo, ordenado de más a menos videojuegos, con la posición que ocupa incluida" )
+    })
+    @GetMapping("/rankingNumerado")
+    public ResponseEntity<List<EstudioRankingConPosicionDTO>> getRankingConPosicion(){
+        return ResponseEntity.ok(estudioService.obtenerRankingConPosicion());
+    }
+    
 }
