@@ -18,13 +18,12 @@ import com.ramongodos.gamevault.catalogo.dto.EstudioRankingConPosicionDTO;
 import com.ramongodos.gamevault.catalogo.dto.EstudioRankingDTO;
 import com.ramongodos.gamevault.catalogo.dto.EstudioResponseDTO;
 
-import io.micrometer.core.ipc.http.HttpSender.Response;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController 
