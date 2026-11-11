@@ -35,7 +35,7 @@ public class VideojuegoService {
     private VideojuegoResponseDTO mapToDTO(Videojuego v){
         return new VideojuegoResponseDTO
         (v.getId(), v.getTitulo(), v.getPrecio(), 
-        v.getFechaLanzamiento(),v.getEstudio().getNombre());
+        v.getFechaLanzamiento(),v.getEstudio().getNombre(),v.getDetallesPlataforma());
     }
 /* 
     @Transactional(readOnly = true)
@@ -57,6 +57,7 @@ public class VideojuegoService {
         v.setPrecio(dto.precio()) ;
         v.setFechaLanzamiento(dto.fechaLanzamiento()) ;
         v.setEstudio(estudio);
+        v.setDetallesPlataforma(dto.detallesPlataforma());
 
         Videojuego videojuegoGuardado = videojuegoRepository.save(v);
 
@@ -77,6 +78,7 @@ public class VideojuegoService {
         juegoViejo.setTitulo(dto.titulo());
         juegoViejo.setFechaLanzamiento(dto.fechaLanzamiento());
         juegoViejo.setEstudio(estudio);
+        juegoViejo.setDetallesPlataforma(dto.detallesPlataforma());
 
         return mapToDTO(videojuegoRepository.save(juegoViejo));
 

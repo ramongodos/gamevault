@@ -20,6 +20,7 @@ import com.ramongodos.gamevault.catalogo.dto.VideojuegoResponseDTO;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -51,7 +52,8 @@ class VideojuegoControllerTest {
                 "Elden Ring",
                 new BigDecimal("59.99"),
                 LocalDate.of(2020,10,8),
-                "FromSoftware"
+                "FromSoftware",
+                Map.of()
             );
         
         jsonBodyValido = """
@@ -68,7 +70,7 @@ class VideojuegoControllerTest {
     void getAll_DebeDevolverListaDeVideojuegos() throws Exception {
         var dto = new VideojuegoResponseDTO(1L, "Hades",
          new BigDecimal("24.99"), LocalDate.of(2020, 9, 17), 
-         "Supergiant Games");
+         "Supergiant Games", Map.of());
          Page<VideojuegoResponseDTO> pagina = new PageImpl<>(List.of(dto));
         when(videojuegoService.findAllPaginated(any(), any())).thenReturn(pagina);
 

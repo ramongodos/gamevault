@@ -2,6 +2,7 @@ package com.ramongodos.gamevault.catalogo.dto;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,7 +26,8 @@ public record VideojuegoCreateDTO(
 
     @NotNull(message = "El videojuego tiene que indicar el id de su estudio")
     @Positive (message = "El id del estudio del videojuego tiene que ser mayor que 0")
-    Long estudioId
+    Long estudioId,
 
+    Map<String, Object> detallesPlataforma
 ) {
 } 
