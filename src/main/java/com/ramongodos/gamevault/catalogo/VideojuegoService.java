@@ -111,7 +111,9 @@ public class VideojuegoService {
                 .where(VideojuegoSpecifications.tituloContiene(filtro.titulo()))
                 .and(VideojuegoSpecifications.precioMayorOIgualA(filtro.precioMin()))
                 .and(VideojuegoSpecifications.precioMenorOIgualA(filtro.precioMax()))
-                .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()));
+                .and(VideojuegoSpecifications.perteneceAlEstudio(filtro.estudioId()))
+                .and(VideojuegoSpecifications.disponibleEnPlataforma(filtro.plataforma()))
+                .and(VideojuegoSpecifications.conIdAppSwitch(filtro.idAppSwitch()));
 
             return videojuegoRepository
                 .findAll(spec, pageable)
@@ -128,6 +130,20 @@ public class VideojuegoService {
         @Transactional 
         public int aplicarDescuento(Long estudioId){
             return videojuegoRepository.aplicarDescuento(estudioId);
+        }
+
+        @Transactional(readOnly = true) 
+        public List<VideojuegoResponseDTO> buscarPorPlataformaNativo(String plataforma){
+            return videojuegoRepository.buscarPorPlataformaNativo(plataforma).stream()
+                .map(this::mapToDTO)
+                .toList();
+        }
+
+        @Transactional (readOnly = true)
+        public List<VideojuegoResponseDTO> buscarPorIdAppSwitchNativo(String idApp) {
+            return videojuegoRepository.buscarPorIdAppSwitchNativo(idApp).stream()
+            .map(this::mapToDTO)
+            .toList();
         }
 
 }
