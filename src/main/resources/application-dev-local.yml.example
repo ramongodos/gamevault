@@ -1,3 +1,5 @@
 gamevault:
   admin:
     password: pon-aqui-tu-propia-contraseña
+  jwt:
+    secret: pon-aqui-tu-propio-secreto
