@@ -56,9 +56,11 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/videojuegos/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/estudios/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos","/api/v1/estudios").hasRole("ADMIN")
                     .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/documentacion").permitAll()
-                    .anyRequest().authenticated()
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/**").hasRole("ADMIN")
+
+                    .anyRequest().denyAll()
             )
             .exceptionHandling(exceptions -> exceptions
                     .authenticationEntryPoint(authenticationEntryPoint)

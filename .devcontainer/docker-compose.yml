@@ -5,6 +5,8 @@ services:
       - ..:/workspace:cached
       - /var/run/docker.sock:/var/run/docker.sock
     command: sleep infinity
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
 
   postgres:
     image: postgres:18-alpine
@@ -19,3 +21,5 @@ services:
 
 volumes:
   postgres_data:
+
+    
