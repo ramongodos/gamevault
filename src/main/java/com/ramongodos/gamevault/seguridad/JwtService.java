@@ -16,7 +16,7 @@ import java.util.List;
 public class JwtService {
 
 /*
-    subject es quién eres (lo que devolvió el login exitoso), 
+    subject es quién eres (lo que devolvió el login), 
     roles viene de las autoridades ya calculadas por Spring Security a partir de tu RolUsuario, 
     issuedAt/expiresAt fijan cuándo se emitió y cuándo caduca el token.
 */

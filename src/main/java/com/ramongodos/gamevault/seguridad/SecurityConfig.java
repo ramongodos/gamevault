@@ -29,6 +29,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.web.AuthenticationEntryPoint;
 //import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -49,21 +50,39 @@ public class SecurityConfig {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationEntryPoint authenticationEntryPoint) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationEntryPoint authenticationEntryPoint,
+        AccessDeniedHandler accessDeniedHandler
+    ) throws Exception {
         return http
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                    //Registrarse o autenticarse
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                    
+                    //añadir o modificar
+                    .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos","/api/v1/estudios").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.PUT,"/api/v1/estudios/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/estudios/*/ajustar-precio").hasRole("ADMIN")
+
+                    //Eliminado
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/estudios/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/api/v1/videojuegos/**").hasRole("ADMIN")
+
+                    //Lectura
                     .requestMatchers(HttpMethod.GET, "/api/v1/videojuegos/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/v1/estudios/**").permitAll()
-                    .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos","/api/v1/estudios").hasRole("ADMIN")
+
+                    //errores y documentacion 
+                    .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                    .requestMatchers("/error").permitAll()
                     .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/documentacion").permitAll()
-                    .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/**").hasRole("ADMIN")
 
                     .anyRequest().denyAll()
             )
             .exceptionHandling(exceptions -> exceptions
                     .authenticationEntryPoint(authenticationEntryPoint)
+                    .accessDeniedHandler(accessDeniedHandler)
             )
             .csrf(AbstractHttpConfigurer::disable)
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

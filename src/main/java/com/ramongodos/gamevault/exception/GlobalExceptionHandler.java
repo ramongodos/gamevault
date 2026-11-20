@@ -10,7 +10,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -107,6 +109,37 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
 }
+        // Handler 7: una ruta no coincide con ningún endpoint
+        @ExceptionHandler(NoResourceFoundException.class)
+        public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
+                NoResourceFoundException ex, HttpServletRequest request) {
+        // tu turno: construye el ErrorResponse (404, "Not Found", el mensaje que prefieras)
+        // y devuélvelo con ResponseEntity.status(...), igual que en los otros seis handlers
+
+        ErrorResponse response = new ErrorResponse(LocalDateTime.now().toString(), 404, "Ruta no encontrada",
+                "La ruta especificada no existe", request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        // Handler 8 — un parámetro de ruta que no se puede convertir al tipo esperado
+        @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+        public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
+                MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        // tu turno: construye el ErrorResponse (400, "Parámetro inválido", un mensaje que use
+        // ex.getValue() y ex.getName() para decir exactamente qué ha fallado) y devuélvelo
+
+        ErrorResponse response = new ErrorResponse(LocalDateTime.now().toString(), 400, "Parámetro inválido",
+                "El valor '%s' no es válido para el parámetro. '%s".formatted(ex.getValue(), ex.getName()) , request.getRequestURI()
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        
+
+
+        }
+
 
 
     
