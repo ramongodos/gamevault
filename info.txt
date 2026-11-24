@@ -1,0 +1,137 @@
+Curls:
+1. Consultas (GET) y filtros/paginación
+
+    Listar recursos:
+    Bash
+
+    curl -i -X GET "http://localhost:8080/api/v1/videojuegos"
+
+    Consultar por ID (útil para comprobar 200 OK o 404 Not Found):
+    Bash
+
+    curl -i -X GET "http://localhost:8080/api/v1/videojuegos/1"
+
+    Paginación, ordenación y parámetros de consulta (query params):
+    Bash
+
+    curl -i -G "http://localhost:8080/api/v1/videojuegos" \
+      --data-urlencode "page=0" \
+      --data-urlencode "size=10" \
+      --data-urlencode "sort=titulo,asc" \
+      --data-urlencode "genero=RPG"
+
+        -G obliga a curl a enviar los --data-urlencode como parámetros en la URL aunque uses GET.
+
+2. Creación (POST) con JSON
+
+    Crear un recurso (esperando 201 Created o 400 Bad Request si falla validación):
+    Bash
+
+    curl -i -X POST "http://localhost:8080/api/v1/videojuegos" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "titulo": "Outer Wilds",
+        "precio": 24.99,
+        "estudioId": 1
+      }'
+
+    Enviar un JSON desde un archivo (evita problemas de comillas en consola):
+    Bash
+
+    curl -i -X POST "http://localhost:8080/api/v1/videojuegos" \
+      -H "Content-Type: application/json" \
+      -d @videojuego.json
+
+3. Actualización (PUT y PATCH)
+
+    Reemplazo completo (PUT):
+    Bash
+
+    curl -i -X PUT "http://localhost:8080/api/v1/videojuegos/1" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "titulo": "Outer Wilds: Archaeologist Edition",
+        "precio": 29.99,
+        "estudioId": 1
+      }'
+
+    Actualización parcial o acción concreta (PATCH / POST de ajuste):
+    Bash
+
+    curl -i -X POST "http://localhost:8080/api/v1/estudios/1/ajustar-precio" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "porcentaje": -15
+      }'
+
+4. Eliminación (DELETE)
+
+    Borrar un recurso (suele devolver 204 No Content o 404 Not Found):
+    Bash
+
+    curl -i -X DELETE "http://localhost:8080/api/v1/videojuegos/1"
+
+5. Autenticación y seguridad (HTTP Basic y JWT)
+
+    HTTP Basic (-u usuario:contraseña):
+    Bash
+
+    curl -i -X GET "http://localhost:8080/api/v1/videojuegos" \
+      -u "admin:password123"
+
+    Registro de usuario (POST /api/auth/register):
+    Bash
+
+    curl -i -X POST "http://localhost:8080/api/auth/register" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "username": "ramon",
+        "password": "MiPasswordSegura123!"
+      }'
+
+    Login para obtener token JWT (POST /api/auth/login):
+    Bash
+
+    curl -s -X POST "http://localhost:8080/api/auth/login" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "username": "admin",
+        "password": "MiPasswordSegura123!"
+      }'
+
+    Usar el token JWT en peticiones protegidas (Authorization: Bearer ...):
+    Bash
+
+    TOKEN="pega_aqui_tu_jwt"
+
+    curl -i -X DELETE "http://localhost:8080/api/v1/videojuegos/1" \
+      -H "Authorization: Bearer $TOKEN"
+
+    
+6. Actuator y depuración (-i, -v, -k)
+
+    Comprobar salud de la aplicación (Spring Boot Actuator):
+    Bash
+
+    curl -s "http://localhost:8080/actuator/health"
+
+    Ver cabeceras HTTP y cuerpo (-i) o traza completa de conexión/TLS (-v):
+    Bash
+
+    curl -v -X GET "http://localhost:8080/api/v1/videojuegos"
+
+    HTTPS en desarrollo con certificado autofirmado (-k / --insecure):
+    Bash
+
+    curl -i -k -X GET "https://localhost:8443/api/v1/videojuegos" \
+      -H "Authorization: Bearer $TOKEN"
+
+-i	Muestra cabeceras de respuesta HTTP (código 200, 201, 400, 401, 403, 404, Content-Type, etc.) junto con el cuerpo.
+-X	Especifica el método HTTP (GET, POST, PUT, PATCH, DELETE).
+-H	Añade una cabecera (ej. Content-Type: application/json o Authorization: Bearer ...).
+-d	Envía datos en el cuerpo (o @archivo.json para leer desde fichero).
+-u	Envía credenciales para autenticación HTTP Basic (usuario:clave).
+-s	Modo silencioso
+-v	Modo verbose (muestra petición enviada, cabeceras y detalles de conexión).
+-k	Acepta certificados TLS/SSL no verificados (solo para entornos locales/desarrollo).
+

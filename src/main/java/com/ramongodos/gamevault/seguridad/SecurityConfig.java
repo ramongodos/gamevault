@@ -58,12 +58,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     //Registrarse o autenticarse
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                     
                     //añadir o modificar
                     .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos","/api/v1/estudios").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.PUT, "/api/v1/videojuegos/**").hasRole("ADMIN")
                     .requestMatchers(HttpMethod.PUT,"/api/v1/estudios/**").hasRole("ADMIN")
-                    .requestMatchers(HttpMethod.POST, "/api/v1/estudios/*/ajustar-precio").hasRole("ADMIN")
+                    //.requestMatchers(HttpMethod.POST, "/api/v1/estudios/*/ajustar-precio").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/api/v1/videojuegos/descuento/*").hasRole("ADMIN")
 
                     //Eliminado
                     .requestMatchers(HttpMethod.DELETE, "/api/v1/estudios/**").hasRole("ADMIN")
