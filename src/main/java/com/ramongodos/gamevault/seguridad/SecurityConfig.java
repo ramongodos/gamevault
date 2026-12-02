@@ -82,6 +82,7 @@ public class SecurityConfig {
 
                     .anyRequest().denyAll()
             )
+            //excepciones de seguridad
             .exceptionHandling(exceptions -> exceptions
                     .authenticationEntryPoint(authenticationEntryPoint)
                     .accessDeniedHandler(accessDeniedHandler)
@@ -92,6 +93,7 @@ public class SecurityConfig {
             .build();
     }
 
+    //Para BCRYPT
     @Bean 
     public PasswordEncoder passwordEncoder(){
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
@@ -140,3 +142,28 @@ public class SecurityConfig {
 
 
 }
+
+/*
+
+
+HTTP BASIC
+
+@Bean
+public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    return http
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(HttpMethod.GET, "/api/v1/libros/**").permitAll()
+                    .anyRequest().authenticated()
+            )
+            .csrf(AbstractHttpConfigurer::disable)
+            .httpBasic(Customizer.withDefaults())
+            .build();
+}
+
+.requestMatchers(HttpMethod.GET, "/api/v1/libros/**") 	Selecciona los GET del catálogo de libros y sus subrutas.
+.permitAll() 	Permite esas peticiones incluso sin autenticación.
+.anyRequest() 	Representa cualquier petición que no haya coincidido antes.
+.authenticated() 	Exige un usuario válido, sin comprobar todavía un rol concreto.
+.csrf(AbstractHttpConfigurer::disable) 	Desactiva CSRF para esta API y este mecanismo de credenciales.
+.httpBasic(Customizer.withDefaults()) 	Activa HTTP Basic como mecanismo de autenticación.
+*/

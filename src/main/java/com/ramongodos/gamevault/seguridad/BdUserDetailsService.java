@@ -18,6 +18,7 @@ public class BdUserDetailsService implements UserDetailsService {
         return User.withUsername(usuario.getUsername())
                 .password(usuario.getPassword())
                 .roles(usuario.getRol().name())
+                //si el usuario no está activo rechazamos su conexión
                 .disabled(!usuario.isActivo())
                 .build();
     }

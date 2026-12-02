@@ -10,6 +10,7 @@ extends JpaRepository<Estudio, Long>{
     @Query ("SELECT e FROM Estudio e JOIN e.videojuegos v GROUP BY e ORDER BY COUNT(v) DESC, e.nombre ASC") 
     List<Estudio> rankingPorNumeroDeVideojuegos();
 
+    //ordenando por numero de videojuegos (funcion ventana)
     @Query (value = 
         """
         SELECT e.nombre, COUNT(v.id) , ROW_NUMBER() OVER (ORDER BY COUNT(v.id) DESC)

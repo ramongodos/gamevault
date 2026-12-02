@@ -68,6 +68,8 @@ public class AuthController {
         String token = jwtService.generarToken(authentication);
         return ResponseEntity.ok(new LoginResponseDTO(token, "Bearer", jwtService.getExpiresInSeconds()));
     }
+
+    
     @Operation(summary = "Consultar la identidad del usuario autenticado")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Identidad obtenida correctamente"),
