@@ -23,7 +23,8 @@ public interface VideojuegoRepository extends
     
         """)
     List<Videojuego> buscarPorNombreDeEstudio(@Param("nombreEstudio") String nombreEstudio);
-
+    
+    //Recuerda que en JPQL las tablas empiezas por mayuscula
     @Modifying
     @Transactional
     @Query( """

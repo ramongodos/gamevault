@@ -1,0 +1,12 @@
+record CrearLibroDTO(
+    @NotBlank
+    String titulo,
+
+    @NotBlank
+    String isbn,
+
+    @PositiveOrZero
+    int copiasDisponibles)
+
+
+    
