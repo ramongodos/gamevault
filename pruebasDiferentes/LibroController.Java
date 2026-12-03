@@ -101,3 +101,109 @@ class LibroControllerTest {
             .httpBasic(AbstractHttpConfigurer::disable)
             .build();
     }
+
+@DeleteMapping("/{id}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<Void> delete(@PathVariable Long id){
+    prestamoService.delete(id);
+    return ResponseEntity.noContent().build();
+}
+
+/*
+*
+* Ejercicio 1 — SecurityFilterChain con BCrypt (HTTP Basic)
+
+Completa un @Bean SecurityFilterChain sin JWT y con SessionCreationPolicy.STATELESS donde:
+
+    POST /api/v1/usuarios/registro sea permitAll().
+
+    DELETE /api/v1/libros/** exija rol ADMIN.
+
+    Cualquier otra ruta requiera autenticación, usando httpBasic(...) y csrf deshabilitado.*/
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity // Habilita @PreAuthorize en controladores y servicios
+public class SecurityConfig {
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder) {
+
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/verificar").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/libros/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/libros/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+}
+
+
+/*
+Ejercicio 2 — Endpoint GET con @RequestParam + paginación
+
+En LibroController, escribe un método @GetMapping que acepte
+@RequestParam(required = false) String autor, @RequestParam(defaultValue = "true")
+boolean soloDisponibles y Pageable pageable, delegue
+en libroService.buscar(autor, soloDisponibles, pageable)
+y devuelva 200 OK con Page<LibroResponseDTO>.
+
+*/
+
+
+@Operation(summary = "Listar todos los libros con filtros opcionales y paginación")
+@ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Lista de libros que cumplen los filtros indicados (puede estar vacía")
+})
+@GetMapping
+public ResponseEntity<Page<LibroResponseDTO>> getAll
+        (@ParameterObject @ModelAttribute LibroFiltroDTO filtro,
+         @ParameterObject @PageableDefault(size = 5) Pageable pageable) {
+
+    return ResponseEntity.ok(libroService.findAllPaginated(filtro, pageable));
+}
+
+/*
+* Ejercicio 3 — Consulta JPQL con JOIN FETCH
+
+En PrestamoRepository extends JpaRepository<Prestamo, Long>,
+*  escribe una consulta @Query JPQL que devuelva los préstamos (Prestamo)
+*  de un usuarioId cargando también el libro asociado (p.libro) en la misma consulta
+*  para evitar el problema N+1.
+* */
+
+
+/*
+
+Si pusieras JOIN Libro sin pasar por el atributo de Prestamo, JPQL no sabría a través de qué relación/campo de Prestamo conectar con Libro (podría haber dos relaciones a Libro, como libroPrincipal y libroSuplementario, o ninguna).
+Regla rápida
+
+    SQL → une tablas (JOIN libro l ON p.libro_id = l.id).
+
+    JPQL → navega por atributos de entidad (JOIN p.libro l o JOIN FETCH p.libro).
+ */
+@Query("""
+        SELECT p FROM Prestamo p
+        JOIN FETCH p.libro
+        WHERE p.usuarioId = :usuarioId
+    
+        """)
+List<Prestamo> buscarPorUsuarioId(@Param("usuarioId") Long usuarioId);
+
+
+
